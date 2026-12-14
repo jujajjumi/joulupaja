@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joulupaja – opettajan tulostaulu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--night:#0d1b2a;--night2:#14273a;--paper:#f4e7c8;--ink:#2a1a0e;--snow:#f6efe0;--red:#c3272b;--gold:#e8b649;--pine:#1f4a37;--muted:#a9b8c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3550,var(--night) 70%);color:var(--snow);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;padding:20px clamp(14px,3vw,40px)}
+h1,h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;margin:0;line-height:1.05;color:var(--gold)}
+h1{font-size:clamp(34px,4.5vw,58px)}
+button,input{font:inherit}
+.btn{border:0;border-radius:999px;padding:10px 22px;min-height:46px;font-weight:800;font-size:17px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #7d1417}
+.btn.gold{background:var(--gold);color:#3a2504;box-shadow:0 4px 0 #9a7220}
+.btn.ghost{background:#ffffff14;box-shadow:none;border:2px solid #ffffff30}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{margin-right:auto}
+.codebox{background:var(--paper);color:var(--ink);border-radius:18px;padding:10px 22px;text-align:center}
+.codebox small{display:block;font-weight:700;color:#7d1417}
+.codebox b{font:800 clamp(30px,4vw,48px) "Alegreya Sans";letter-spacing:.12em}
+.timer{font:800 clamp(30px,4vw,48px) "Alegreya Sans";font-variant-numeric:tabular-nums;background:#000a;border:2px solid #ffffff30;border-radius:14px;padding:4px 18px}
+.timer.low{color:#ffb4a8;border-color:var(--red)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.ctl .st{margin-right:auto;font-weight:700}
+.ctl input{padding:10px 12px;border-radius:10px;border:2px solid #ffffff40;background:#0006;color:#fff;width:min(340px,100%)}
+.brow{display:grid;grid-template-columns:56px minmax(140px,260px) minmax(0,1fr) 90px 100px 44px;gap:14px;align-items:center;background:var(--night2);border:2px solid #ffffff18;border-radius:16px;padding:10px 14px;margin-bottom:10px;transition:transform .3s}
+.brow.win{border-color:var(--gold);box-shadow:0 0 24px #e8b64966}
+.rk{font:44px "Berkshire Swash";color:var(--gold);text-align:center}
+.nm{font-weight:800;font-size:clamp(20px,2.4vw,30px);overflow-wrap:anywhere}
+.nm small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.steps i{height:34px;border-radius:7px;background:#ffffff12;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#ffffff60;text-align:center;line-height:1.1;padding:2px}
+.steps i.on{background:var(--red);color:#fff}
+.steps i.key.on{background:#8fd3a8;color:#10291d}
+.steps i.last.on{background:var(--gold);color:#3a2504}
+.hn{text-align:center;color:var(--muted);font-size:14px}.hn b{display:block;color:var(--snow);font-size:22px}
+.tm{font:800 22px "Alegreya Sans";text-align:right;font-variant-numeric:tabular-nums}
+.del{width:40px;height:40px;border-radius:10px;border:0;background:#ffffff14;color:#fff;cursor:pointer}
+.empty{color:var(--muted);font-size:20px;text-align:center;padding:30px}
+.start{max-width:560px;margin:10vh auto;text-align:center;background:var(--paper);color:var(--ink);border-radius:20px;padding:30px}
+.start h1{color:#7d1417;margin-bottom:12px}
+.msg{font-weight:700;min-height:24px}.bad{color:#ffb4a8}
+.join{font-size:16px;color:var(--muted)}.join b{color:var(--snow)}
+@media(max-width:900px){.brow{grid-template-columns:40px minmax(0,1fr) 70px 40px}.steps{grid-column:1/-1;grid-row:2}.hn{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="vNew" class="start">
+  <h1>Joulupukin lukittu paja</h1>
+  <p>Opettajan näkymä. Luo uusi peli, niin saat pelikoodin, jolla ryhmät liittyvät.</p>
+  <p><button class="btn" id="bNew">Luo uusi peli</button></p>
+  <p class="msg bad" id="newMsg"></p>
+</div>
+
+<div id="vHost" class="hidden">
+  <div class="top">
+    <h1>Tulostaulu</h1>
+    <div class="codebox"><small>Pelikoodi</small><b id="code">–</b></div>
+    <div class="timer" id="timer">45:00</div>
+  </div>
+  <p class="join">Ryhmät menevät osoitteeseen <b id="url"></b> ja syöttävät pelikoodin.</p>
+  <div class="ctl">
+    <span class="st" id="status">Odotetaan ryhmiä…</span>
+    <button class="btn gold" id="bGo">Aloita peli kaikille</button>
+    <button class="btn ghost" id="bPlus">+5 min</button>
+    <button class="btn ghost" id="bEnd">Lopeta peli</button>
+    <button class="btn ghost" id="bNew2">Uusi peli</button>
+  </div>
+  <form class="ctl" id="msgF"><input id="msgIn" maxlength="140" placeholder="Viesti kaikille ryhmille, esim. Muistakaa kirjoittaa vihjeet ylös!"><button class="btn ghost">Lähetä viesti</button></form>
+  <div id="list"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TOTAL=45*60;
+const STEPS=["Laatikko","Tontut","Kirje","Kuusi","Kalenteri","Kauppa","Ulos!"];
+let DB=null,UID=null,OFFSET=0,CODE=null,META={},GROUPS={};
+const now=()=>Date.now()+OFFSET;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+$("url").textContent=location.href.replace(/host\.html.*$/,"");
+
+async function init(){
+ if(!window.FB_CONFIG){$("newMsg").textContent="Firebase-asetukset puuttuvat (firebase-config.js).";$("bNew").disabled=true;return}
+ firebase.initializeApp(window.FB_CONFIG);
+ try{UID=(await firebase.auth().signInAnonymously()).user.uid}catch(e){$("newMsg").textContent="Kirjautuminen Firebaseen epäonnistui: ota Anonymous-kirjautuminen käyttöön.";return}
+ DB=firebase.database();DB.ref(".info/serverTimeOffset").on("value",x=>OFFSET=x.val()||0);
+ let saved=null;try{saved=localStorage.getItem("joulupaja-host")}catch(e){}
+ if(saved){const m=(await DB.ref("games/"+saved+"/meta").once("value")).val();if(m&&m.host===UID)return open(saved)}
+}
+async function create(){
+ const code="JOULU-"+String(Math.floor(100+Math.random()*900));
+ const ex=(await DB.ref("games/"+code+"/meta").once("value")).val();if(ex)return create();
+ await DB.ref("games/"+code+"/meta").set({host:UID,status:"lobby",bonus:0,created:firebase.database.ServerValue.TIMESTAMP});
+ try{localStorage.setItem("joulupaja-host",code)}catch(e){}
+ open(code)}
+function open(code){CODE=code;$("vNew").classList.add("hidden");$("vHost").classList.remove("hidden");$("code").textContent=code;
+ DB.ref("games/"+code+"/meta").on("value",s=>{META=s.val()||{};draw()});
+ DB.ref("games/"+code+"/groups").on("value",s=>{GROUPS=s.val()||{};draw()})}
+const meta=u=>DB.ref("games/"+CODE+"/meta").update(u);
+
+function draw(){
+ const n=Object.keys(GROUPS).length,st=META.status;
+ $("status").textContent=st==="lobby"?`Odotushuoneessa ${n} ryhmää`:st==="running"?`Peli käynnissä · ${n} ryhmää`:`Peli päättyi · ${n} ryhmää`;
+ $("bGo").classList.toggle("hidden",st!=="lobby");$("bGo").disabled=!n;
+ $("bPlus").classList.toggle("hidden",st!=="running");$("bEnd").classList.toggle("hidden",st!=="running");
+ const g=Object.entries(GROUPS).map(([u,v])=>({u,...v})).sort((a,b)=>(b.step||0)-(a.step||0)||(b.key?1:0)-(a.key?1:0)||(a.at||a.joined||0)-(b.at||b.joined||0));
+ $("list").innerHTML=g.length?g.map((x,i)=>{const t=x.at&&META.startAt?fmt((x.at-META.startAt)/1000):"–";
+  return `<div class="brow ${x.done?"win":""}"><div class="rk">${i+1}.</div><div class="nm">${esc(x.name||"?")}<small>${x.step?esc(STEPS[x.step-1]):"Ei vielä lukkoja"}${x.key?" · avain":""}${x.letters?" · "+esc(x.letters):""}</small></div>
+  <div class="steps">${STEPS.slice(0,-1).map((s,j)=>`<i class="${j<(x.step||0)?"on":""}">${s}</i>`).join("")}<i class="key ${x.key?"on":""}">Avain</i><i class="last ${x.done?"on":""}">Ulos!</i></div>
+  <div class="hn"><b>${x.hints||0}</b>vihjettä</div><div class="tm" title="Aika pelin alusta viimeisimpään edistysaskeleeseen">${t}</div><button class="del" data-u="${esc(x.u)}" aria-label="Poista ryhmä">✕</button></div>`}).join("")
+  :'<p class="empty">Ei vielä ryhmiä. Näytä pelikoodi ja osoite oppilaille.</p>';
+ $("list").querySelectorAll(".del").forEach(b=>b.onclick=()=>{if(window.confirm?true:true){DB.ref("games/"+CODE+"/groups/"+b.dataset.u).remove()}});
+ tick()}
+function tick(){const el=$("timer");if(META.status!=="running"&&META.status!=="ended"||!META.startAt){el.textContent="45:00";return}
+ const end=META.status==="ended"&&META.endedAt?META.endedAt:now();const left=TOTAL+(META.bonus||0)-(end-META.startAt)/1000;
+ el.textContent=left>=0?fmt(left):"+"+fmt(-left);el.classList.toggle("low",left<300)}
+setInterval(tick,1000);
+
+$("bNew").onclick=create;
+$("bNew2").onclick=()=>{if(META.status==="running"&&!window.confirm("Aloitetaanko uusi peli? Nykyinen peli jää kesken."))return;create()};
+$("bGo").onclick=()=>meta({status:"running",startAt:firebase.database.ServerValue.TIMESTAMP});
+$("bPlus").onclick=()=>meta({bonus:(META.bonus||0)+300});
+$("bEnd").onclick=()=>{if(window.confirm("Lopetetaanko peli kaikilta?"))meta({status:"ended",endedAt:firebase.database.ServerValue.TIMESTAMP})};
+$("msgF").onsubmit=e=>{e.preventDefault();const t=$("msgIn").value.trim();if(!t)return;meta({msg:{id:Date.now(),text:t}});$("msgIn").value=""};
+init();
+}
+</script>
+</body>
+</html>
